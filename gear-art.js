@@ -4,9 +4,12 @@ window.GearArt=(()=>{
  const extra={flame:6,rail:7,bubblewand:8,pinecone:9,gearblade:10,sunray:11};
  const armour=['vest','cloak','plate','crown','shell','scarf','robes','helm','bubble','obsidian','aurora','royal','coral','thorn','river','marble'];
  const armourExtra=['sun','lanterncoat','mossplate','novamantle'];
- const evolved={twig:6,wand:8,bow:9,hammer:10,spear:11,star:12,daggers:13,flail:14,cannon:0,fan:15,prism:0,honey:1,axe:2,drum:3,machine:4,chakram:5,flame:6,rail:7,bubblewand:8,pinecone:9,gearblade:10,sunray:11};
+ const evolutionColours={twig:'#68dc9a',wand:'#d9acff',bow:'#fa9fbd',hammer:'#ffc46b',spear:'#8cece4',star:'#ffdf84',daggers:'#bd9aff',flail:'#ffad70',cannon:'#ffb264',fan:'#ff8fc5',prism:'#81d5ff',honey:'#ffd15f',axe:'#8ae0e8',drum:'#a8a5ff',machine:'#83e8c8',chakram:'#c9a6ff',flame:'#ff9679',rail:'#b2b7ff',bubblewand:'#83e8f2',pinecone:'#b3e888',gearblade:'#e6c88e',sunray:'#ffe67a'};
  function entry(kind,key,evo){
-  if(evo&&kind==='weapon')return key in evolved?{sheet:key in extra||['prism','honey','axe','drum','machine','chakram'].includes(key)?'gear-weapons-extra.webp':'gear-evolved.webp',cell:evolved[key],rows:key in extra||['prism','honey','axe','drum','machine','chakram'].includes(key)?3:4}:null;
+  if(evo&&kind==='weapon'){
+   const original=entry(kind,key,false);
+   return original&&key in evolutionColours?{...original,evolved:key}:null;
+  }
   let cell=(kind==='weapon'?first:armour).indexOf(key);
   if(cell>=0)return {sheet:kind==='weapon'?'gear-weapons.webp':'gear-armour.webp',cell,rows:4};
   if(kind==='weapon'&&key in extra)return {sheet:'gear-weapons-extra.webp',cell:extra[key],rows:3};
@@ -14,6 +17,16 @@ window.GearArt=(()=>{
   return cell>=0?{sheet:'gear-armour-extra.webp',cell,rows:4}:null;
  }
  const images=new Map(),cutouts=new Map(),urls=new Map();
+ function finishEvolution(base,key){
+  // Upgrade the original item itself. A second painted item would change the
+  // silhouette, detach its grip, and make attacks disagree with the inventory.
+  const result=document.createElement('canvas');result.width=256;result.height=256;
+  const c=result.getContext('2d'),colour=evolutionColours[key];
+  c.save();c.shadowColor=colour;c.shadowBlur=8;c.drawImage(base,0,0);c.restore();
+  c.drawImage(base,0,0);
+  c.save();c.globalCompositeOperation='source-atop';c.globalAlpha=.12;c.fillStyle=colour;c.fillRect(0,0,256,256);c.restore();
+  return result;
+ }
  function clean(im,art){
   const cw=im.naturalWidth/4,ch=im.naturalHeight/art.rows,w=Math.ceil(cw),h=Math.ceil(ch);
   const src=document.createElement('canvas');src.width=w;src.height=h;
@@ -34,8 +47,9 @@ window.GearArt=(()=>{
  }
  function get(art){
   if(!art||typeof Image==='undefined'||typeof document==='undefined')return null;
-  const id=art.sheet+':'+art.cell;
+  const id=art.sheet+':'+art.cell+(art.evolved?':'+art.evolved:'');
   if(cutouts.has(id))return cutouts.get(id);
+  if(art.evolved){const base=get({...art,evolved:null});if(!base)return null;const finished=finishEvolution(base,art.evolved);cutouts.set(id,finished);return finished}
   let im=images.get(art.sheet);
   if(!im){im=new Image();images.set(art.sheet,im);im.onload=()=>window.dispatchEvent(new Event('moonfall-gear-ready'));im.src=art.sheet}
   if(!im.complete||!im.naturalWidth)return null;
@@ -43,7 +57,7 @@ window.GearArt=(()=>{
  }
  function icon(kind,key,isEvolved=false){
   const art=entry(kind,key,isEvolved);if(!art)return window.GameArt.icon(kind,key,isEvolved);
-  const canvas=get(art),id=art.sheet+':'+art.cell;
+  const canvas=get(art),id=art.sheet+':'+art.cell+(art.evolved?':'+art.evolved:'');
   if(canvas&&!urls.has(id))urls.set(id,canvas.toDataURL('image/png'));
   const url=urls.get(id)||'';
   return `<span class="gear-picture${isEvolved?' evolved':''}" role="img" aria-label="${key.replace(/[^a-z]/g,'')} ${kind}${isEvolved?' evolved':''}" style="${url?`background-image:url('${url}')`:''}"></span>`;
