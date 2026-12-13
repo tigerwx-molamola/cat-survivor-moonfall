@@ -3,8 +3,9 @@ window.HeldWeaponArt=(()=>{
  const long=new Set(['twig','wand','bow','hammer','spear','star','daggers','flail','axe','bubblewand','gearblade']);
  const short=new Set(['cannon','honey','drum','machine','flame','rail','pinecone','sunray']);
  const grips={twig:[.29,.79],wand:[.38,.79],bow:[.51,.55],hammer:[.35,.78],spear:[.29,.83],star:[.44,.80],daggers:[.49,.79],flail:[.24,.54],cannon:[.53,.76],fan:[.55,.83],prism:[.50,.82],honey:[.57,.76],axe:[.26,.83],drum:[.51,.66],machine:[.55,.77],chakram:[.49,.66],flame:[.59,.79],rail:[.63,.77],bubblewand:[.59,.84],pinecone:[.60,.76],gearblade:[.29,.83],sunray:[.64,.77]};
+ const evolvedGrips={daggers:[.50,.51],prism:[.28,.82],bubblewand:[.39,.82],sunray:[.62,.72]};
  function draw(c,key,evolved=false){
-  const grip=grips[key]||[.45,.76],size=long.has(key)?72:short.has(key)?65:61;
+  const grip=(evolved&&evolvedGrips[key])||grips[key]||[.45,.76],size=long.has(key)?72:short.has(key)?65:61;
   // (0,0) is the fingers, so the handle stays in the paw through a swing.
   return window.GearArt.draw(c,'weapon',key,-grip[0]*size,-grip[1]*size,size,size,evolved);
  }
