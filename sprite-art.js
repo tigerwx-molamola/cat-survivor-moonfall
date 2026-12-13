@@ -6,7 +6,6 @@ window.SpriteArt=(()=>{
   ['pangolin','raccoon','pumpkin','sentinel','cometling','firefly','snowstoat','redpanda','cogmouse','axolotl','hedgehog','marshmallow','bookling','glowmoth','burrower','wellspirit'],
   ['cloudberry','glassling','railmouse','crownling','dawnkin','dewfox','tidemouse','kitesprite','prismhare','lanterncrab','riftling','starling','telescopeling','cloudray','clockfox','voidling']
  ];
- const bossSpecies=['fox','crow','mushroom','frostling','shade','slime','frostling','golem','moth','hornet','ghost','emberling','crab','bee','emberling','automaton','snowhare','spider','owl','lunar','jelly','cactus','otter','gargoyle','bat','sunfox','lanternbug','pangolin','raccoon','pumpkin','sentinel','cometling','firefly','snowstoat','redpanda','cogmouse','axolotl','hedgehog','marshmallow','bookling','glowmoth','burrower','wellspirit','cloudberry','glassling','railmouse','crownling','dawnkin','dewfox','tidemouse','kitesprite','prismhare','lanterncrab','riftling','starling','telescopeling','cloudray','clockfox','voidling','dawnmoth'];
  const sprites=new Map();groups.forEach((list,g)=>list.forEach((type,i)=>sprites.set(type,{sheet:g,cell:i})));
  sprites.set('dawnmoth',{sheet:4,cell:0});
  const paths=['character-atlas-a.webp','character-atlas-b.webp','character-atlas-c.webp','character-atlas-d.webp','dawnmoth.webp'];
@@ -59,7 +58,7 @@ window.SpriteArt=(()=>{
   }
  }
  const images=typeof Image==='undefined'?[]:paths.map((src,sheet)=>{const im=new Image();im.onload=()=>{prepare(sheet,im);window.dispatchEvent(new Event('moonfall-art-ready'))};im.src=src;return im});
- function resolve(type,stage=0){return sprites.get(type==='boss'?bossSpecies[Math.max(0,stage)%bossSpecies.length]:type)}
+ function resolve(type){return sprites.get(type)}
  function draw(c,x,y,scale=1,type='cat',phase=0,stage=0,armour='vest'){
   const info=resolve(type,stage),im=info&&images[info.sheet];
   if(!im?.complete||!im.naturalWidth)return false;
@@ -78,13 +77,8 @@ window.SpriteArt=(()=>{
   const cutout=isolated.get(info.sheet+':'+info.cell);
   if(cutout)c.drawImage(cutout,-size/2,-size*.78,size,size);
   else c.drawImage(im,(info.cell%columns)*cw,Math.floor(info.cell/columns)*ch,cw,ch,-size/2,-size*.78,size,size);
-  if(type==='boss'){
-   c.shadowBlur=11*scale;c.shadowColor='#ffe1a4';c.strokeStyle='#ffdf91';c.lineWidth=2.3*scale;
-   c.beginPath();c.ellipse(0,-size*.74,size*.27,size*.065,-.08,0,Math.PI*2);c.stroke();c.shadowBlur=0;
-   c.fillStyle='#f9d38b';c.beginPath();c.moveTo(-size*.16,-size*.87);c.lineTo(-size*.1,-size*.96);c.lineTo(0,-size*.89);c.lineTo(size*.08,-size*1.01);c.lineTo(size*.16,-size*.87);c.closePath();c.fill();
-   c.fillStyle='#e58ca7';c.beginPath();c.arc(0,-size*.91,2.2*scale,0,Math.PI*2);c.fill();
-  }
+
   c.restore();return true;
  }
- return {draw,resolve,groups,bossSpecies,costumes};
+ return {draw,resolve,groups,costumes};
 })();
