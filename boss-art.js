@@ -17,7 +17,7 @@ window.BossArt=(()=>{
  const images={boss:[],captain:[]};
  if(typeof Image!=='undefined')for(const kind of ['boss','captain'])for(let sheet=1;sheet<=4;sheet++){
   const im=new Image();im.onload=()=>window.dispatchEvent(new Event('moonfall-art-ready'));
-  im.src=`${kind}-atlas-${sheet}.webp?v=27`;images[kind].push(im);
+  im.src=`${kind}-atlas-${sheet}.webp?v=28`;images[kind].push(im);
  }
  function draw(c,x,y,scale,kind,phase,stage){
   const index=Math.max(0,Math.min(59,stage|0)),im=images[kind]?.[Math.floor(index/15)];

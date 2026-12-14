@@ -29,7 +29,11 @@ window.GearArt=(()=>{
   // Drop the noisy generated halo; retain the exact painted item and its details.
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const p=(y*w+x)*4,a=rgba[p+3];
-   if(a<185||y>=h*(art.cutAt||1)){rgba[p+3]=0;continue}
+   // Two source cells contain detached specks at the bottom edge. These are
+   // remnants from the neighbouring atlas row, not part of either weapon.
+   const strayFlame=art.sheet==='gear-weapons-extra.webp'&&art.cell===6&&y>=h*.96;
+   const strayGearblade=art.sheet==='gear-evolved.webp'&&art.cell===4&&y>=h*.97;
+   if(a<185||y>=h*(art.cutAt||1)||strayFlame||strayGearblade){rgba[p+3]=0;continue}
    if(x<left)left=x;if(y<top)top=y;if(x>right)right=x;if(y>bottom)bottom=y;
   }
   if(right<left)return null;
