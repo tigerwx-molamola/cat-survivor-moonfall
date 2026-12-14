@@ -12,15 +12,27 @@ window.HeldWeaponArt=(()=>{
  const tilt={cannon:.23,honey:.38,drum:.30,machine:.28,flame:.33,rail:.27,pinecone:.38,sunray:.32,fan:.58,prism:.50,chakram:.40,flail:-.55};
  // Put the item behind the actual costume, letting its existing sleeve and
  // forepaw cover the grip. The hinge stays at the paw through a swing.
- function drawEquipped(c,x,y,scale,angle,key,evolved,paintCat,swing=0,stride=0,lean=0){
+ function attackPose(key,evolved,progress){
+  if(progress<0)return {recoil:0,rotation:0,bob:0,flash:false};
+  const pulse=Math.sin(Math.PI*progress);
+  if(key==='machine')return {recoil:(evolved?7:5)*pulse,rotation:Math.sin(progress*8*Math.PI)*(evolved?.095:.065)*pulse,bob:Math.sin(progress*6*Math.PI)*1.5*pulse,flash:progress<.85};
+  if(['cannon','honey','flame','rail','pinecone','sunray'].includes(key))return {recoil:(evolved?8:5)*pulse,rotation:-.15*pulse,bob:0,flash:false};
+  if(['bow','spear','wand','prism','bubblewand','star'].includes(key))return {recoil:2*pulse,rotation:.12*pulse,bob:-2*pulse,flash:false};
+  if(['chakram','fan','daggers'].includes(key))return {recoil:0,rotation:.35*pulse,bob:-3*pulse,flash:false};
+  return {recoil:0,rotation:(key==='hammer'||key==='axe'||key==='gearblade'?-.42:.32)*pulse,bob:3*pulse,flash:false};
+ }
+ function drawEquipped(c,x,y,scale,angle,key,evolved,paintCat,swing=0,stride=0,lean=0,attackProgress=-1){
   const facing=Math.cos(angle)<0?-1:1,aim=Math.atan2(Math.sin(angle),Math.abs(Math.cos(angle)));
   const pawX=13*scale,pawY=4.5*scale;
+  const pose=attackPose(key,evolved,attackProgress);
   c.save();c.translate(x,y);c.scale(facing,1);c.rotate(lean);
-  c.save();c.translate(pawX+4,pawY+stride);
-  c.rotate((tilt[key]??.45)+Math.max(-.38,Math.min(.38,aim*.22))+swing);
-  c.scale(scale/1.55,scale/1.55);draw(c,key,evolved);c.restore();
+  c.save();c.translate(pawX+4-pose.recoil,pawY+stride+pose.bob);
+  c.rotate((tilt[key]??.45)+Math.max(-.38,Math.min(.38,aim*.22))+swing+pose.rotation);
+  c.scale(scale/1.55,scale/1.55);draw(c,key,evolved);
+  if(pose.flash&&window.ProjectileArt)window.ProjectileArt.muzzle(c,-31,-5,evolved,attackProgress);
+  c.restore();
   paintCat();
   c.restore();
  }
- return {draw,drawEquipped,grips,tilt};
+ return {draw,drawEquipped,attackPose,grips,tilt};
 })();
