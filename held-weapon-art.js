@@ -16,8 +16,9 @@ window.HeldWeaponArt=(()=>{
   if(progress<0)return {recoil:0,rotation:0,bob:0,flash:false};
   const pulse=Math.sin(Math.PI*progress);
   if(key==='machine')return {recoil:(evolved?7:5)*pulse,rotation:Math.sin(progress*8*Math.PI)*(evolved?.095:.065)*pulse,bob:Math.sin(progress*6*Math.PI)*1.5*pulse,flash:progress<.85};
+  if(key==='spear')return {recoil:-12*pulse,rotation:.03*pulse,bob:-pulse,flash:false};
   if(['cannon','honey','flame','rail','pinecone','sunray'].includes(key))return {recoil:(evolved?8:5)*pulse,rotation:-.15*pulse,bob:0,flash:false};
-  if(['bow','spear','wand','prism','bubblewand','star'].includes(key))return {recoil:2*pulse,rotation:.12*pulse,bob:-2*pulse,flash:false};
+  if(['bow','wand','prism','bubblewand','star'].includes(key))return {recoil:2*pulse,rotation:.12*pulse,bob:-2*pulse,flash:false};
   if(['chakram','fan','daggers'].includes(key))return {recoil:0,rotation:.35*pulse,bob:-3*pulse,flash:false};
   return {recoil:0,rotation:(key==='hammer'||key==='axe'||key==='gearblade'?-.42:.32)*pulse,bob:3*pulse,flash:false};
  }
