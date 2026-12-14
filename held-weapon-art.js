@@ -28,8 +28,12 @@ window.HeldWeaponArt=(()=>{
   c.save();c.translate(x,y);c.scale(facing,1);c.rotate(lean);
   c.save();c.translate(pawX+4-pose.recoil,pawY+stride+pose.bob);
   c.rotate((tilt[key]??.45)+Math.max(-.38,Math.min(.38,aim*.22))+swing+pose.rotation);
-  c.scale(scale/1.55,scale/1.55);draw(c,key,evolved);
-  if(pose.flash&&window.ProjectileArt)window.ProjectileArt.muzzle(c,-31,-5,evolved,attackProgress);
+  c.scale(scale/1.55,scale/1.55);
+  // Both machine gun portraits have their barrels on the source image's left.
+  // Mirror the exact item around its grip so the barrels face the auto target.
+  if(key==='machine'){c.save();c.scale(-1,1);draw(c,key,evolved);c.restore()}
+  else draw(c,key,evolved);
+  if(pose.flash&&window.ProjectileArt)window.ProjectileArt.muzzle(c,31,-5,evolved,attackProgress);
   c.restore();
   paintCat();
   c.restore();
